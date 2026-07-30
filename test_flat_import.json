@@ -1,0 +1,29 @@
+[
+  {
+    "Faculty": "Dr. Alan Turing",
+    "Subject Name": "Theory of Computation",
+    "Department": "CSE",
+    "Section": "CSE-Y3",
+    "Hours Per Week": 4,
+    "Max Hours Per Week": 16,
+    "Designation": "Professor"
+  },
+  {
+    "Faculty": "Dr. Alan Turing",
+    "Subject Name": "Artificial Intelligence",
+    "Department": "CSE",
+    "Section": "CSE-Y4",
+    "Hours Per Week": 3,
+    "Max Hours Per Week": 16,
+    "Designation": "Professor"
+  },
+  {
+    "Faculty": "Dr. Grace Hopper",
+    "Subject Name": "Compiler Design",
+    "Department": "CSE",
+    "Section": "CSE-Y3",
+    "Hours Per Week": 4,
+    "Max Hours Per Week": 15,
+    "Designation": "Professor"
+  }
+]

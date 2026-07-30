@@ -1,0 +1,1703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Timetable & Absence Management System</title>
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css?v=2">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS CDN for Excel support -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="calendar"></i>
+                </div>
+                <h1>College Timetable</h1>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item active" data-panel="dashboard">
+                        <i data-lucide="layout-dashboard"></i>
+                        Dashboard
+                    </li>
+                    <li class="nav-item" data-panel="departments">
+                        <i data-lucide="briefcase"></i>
+                        Departments
+                    </li>
+                    <li class="nav-item" data-panel="generator">
+                        <i data-lucide="sliders"></i>
+                        Timetable Gen Dashboard
+                    </li>
+                    
+                    <li class="nav-item" data-panel="staff">
+                        <i data-lucide="users"></i>
+                        Staff
+                    </li>
+                    <li class="nav-item" data-panel="subjects">
+                        <i data-lucide="book-open"></i>
+                        Subjects
+                    </li>
+                    <li class="nav-item" data-panel="absence">
+                        <i data-lucide="shield-alert"></i>
+                        Daily Attendance
+                    </li>
+                    <li class="nav-item" data-panel="academic-calendar">
+                        <i data-lucide="calendar-range"></i>
+                        Academic Calendar
+                    </li>
+                    <li class="nav-item" data-panel="reports">
+                        <i data-lucide="bar-chart-3"></i>
+                        Reports & Load
+                    </li>
+                    <li class="nav-separator">Advanced</li>
+                    <li class="nav-item" data-panel="timetable-settings">
+                        <i data-lucide="settings-2"></i>
+                        Timetable Settings
+                    </li>
+                    <li class="nav-item" data-panel="faculty-substitution">
+                        <i data-lucide="user-check"></i>
+                        Faculty Substitution
+                    </li>
+                    <li class="nav-item" data-panel="university-regulations">
+                        <i data-lucide="scroll-text"></i>
+                        University Regulations
+                    </li>
+                    <li class="nav-item" data-panel="audit-logs">
+                        <i data-lucide="clipboard-list"></i>
+                        Audit Logs
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-dot"></span>
+                    <span>System Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Top Header Bar -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h2 id="current-panel-title">Dashboard</h2>
+                </div>
+                <div class="user-profile">
+                    <span class="user-avatar">AD</span>
+                    <div>
+                        <p style="font-size: 0.9rem; font-weight: 600;">System Administrator</p>
+                        <p style="font-size: 0.75rem; color: hsl(var(--text-muted));">Academic Cell</p>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 1. DASHBOARD PANEL -->
+            <section id="dashboard-panel" class="panel active">
+                <!-- Statistics Grid -->
+                <div class="stats-grid">
+                    <div class="stats-card">
+                        <div class="stats-icon purple">
+                            <i data-lucide="users"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Total Staff</h3>
+                            <div class="stats-value" id="stat-total-staff">30</div>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon blue">
+                            <i data-lucide="calendar-days"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Active Schedules</h3>
+                            <div class="stats-value" id="stat-active-classes">94</div>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon emerald">
+                            <i data-lucide="shield-check"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Backup Coverage</h3>
+                            <div class="stats-value" id="stat-backup-coverage">100%</div>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon amber">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Absences Substitution</h3>
+                            <div class="stats-value" id="stat-absences-handled">0</div>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="stats-icon" style="background-color:hsl(200 60% 48%/0.1);color:hsl(200 60% 48%);">
+                            <i data-lucide="calendar-check"></i>
+                        </div>
+                        <div class="stats-info">
+                            <h3>Working Days</h3>
+                            <div class="stats-value" id="stat-working-days">—</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Split Layout -->
+                <div class="dashboard-layout">
+                    <!-- Left Main Dashboard -->
+                    <div class="dashboard-main">
+                        <!-- Quick Timetable Summary -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Engine Status & Quick Actions</h3>
+                                <button class="btn btn-primary" id="dash-generate-btn">
+                                    <i data-lucide="sparkles"></i> Generate Timetable
+                                </button>
+                            </div>
+                            
+                            <div class="checklist-container">
+                                <div class="checklist-item done" id="chk-data-seeded">
+                                    <i data-lucide="check-circle-2"></i>
+                                    <span>Core datasets successfully loaded (30+ Staff, 25+ Subjects, 13 Rooms).</span>
+                                </div>
+                                <div class="checklist-item done" id="chk-curriculum-mapped">
+                                    <i data-lucide="check-circle-2"></i>
+                                    <span>Curriculum mappings defined for 6 Class Sections.</span>
+                                </div>
+                                <div class="checklist-item pending" id="chk-timetable-status">
+                                    <i data-lucide="help-circle"></i>
+                                    <span id="chk-timetable-text">Timetable needs generation for the current semester.</span>
+                                </div>
+                                <div class="checklist-item pending" id="chk-backup-status">
+                                    <i data-lucide="help-circle"></i>
+                                    <span id="chk-backup-text">Backup staff allocations will be computed during generation.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System Overview Card -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Active Absences Simulator Overview</h3>
+                                <button class="btn btn-secondary" onclick="app.switchView('absence')">Go to Simulator</button>
+                            </div>
+                            <p style="color: hsl(var(--text-secondary)); font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px;">
+                                Simulate staff absences to witness the real-time substitution engine in action. The system will automatically select the pre-arranged backup, check availability, send SMS/Notification logs, or locate a departmental replacement if the backup is double-booked.
+                            </p>
+                            <div id="active-absences-list" style="display: flex; flex-direction: column; gap: 8px;">
+                                <!-- Will be filled by JS -->
+                                <p style="color: hsl(var(--text-muted)); font-style: italic; font-size: 0.85rem;">No active absences reported today.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Sidebar Dashboard (Substitution Log Feed) -->
+                    <div class="dashboard-side">
+                        <div class="card" style="height: 100%;">
+                            <div class="card-header">
+                                <h3>Real-time Substitution Feed</h3>
+                            </div>
+                            <div class="log-feed" id="dash-log-feed">
+                                <p style="color: hsl(var(--text-muted)); font-style: italic; font-size: 0.85rem; text-align: center; margin-top: 4px;">No substitution activities registered.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 1.5 DEPARTMENTS PANEL -->
+            <section id="departments-panel" class="panel">
+                <!-- Internal Tab Navigation -->
+                <div class="card" style="margin-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0;">
+                    <div style="display: flex; align-items: center; gap: 0; border-bottom: 2px solid hsl(var(--border-color)); overflow-x: auto;">
+                        <button class="dept-tab-btn" data-dept-tab="overview" onclick="DepartmentsPanel.switchTab('overview')" style="padding: 14px 24px; border: none; background: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: hsl(var(--text-secondary)); border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="briefcase" style="width:16px;height:16px;"></i> Departments & Subjects
+                        </button>
+                        <button class="dept-tab-btn" data-dept-tab="subject-timetable" onclick="DepartmentsPanel.switchTab('subject-timetable')" style="padding: 14px 24px; border: none; background: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: hsl(var(--text-secondary)); border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="table-2" style="width:16px;height:16px;"></i> Subject-Wise Timetable
+                        </button>
+                        <button class="dept-tab-btn" data-dept-tab="bulk-timetable" onclick="DepartmentsPanel.switchTab('bulk-timetable')" style="padding: 14px 24px; border: none; background: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: hsl(var(--text-secondary)); border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="grid" style="width:16px;height:16px;"></i> Bulk View (All Sections)
+                        </button>
+                        <button class="dept-tab-btn" data-dept-tab="customizations" onclick="DepartmentsPanel.switchTab('customizations')" style="padding: 14px 24px; border: none; background: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; color: hsl(var(--text-secondary)); border-bottom: 3px solid transparent; transition: all 0.2s; white-space: nowrap; display: flex; align-items: center; gap: 8px;">
+                            <i data-lucide="settings" style="width:16px;height:16px;"></i> Customizations
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Content Areas -->
+                <div id="dept-tab-overview" class="dept-tab-content" style="display: block;">
+                    <div id="departments-main-container" style="padding: 0;">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+                <div id="dept-tab-subject-timetable" class="dept-tab-content" style="display: none;">
+                    <div id="dept-subject-timetable-container" style="padding: 0;">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+                <div id="dept-tab-bulk-timetable" class="dept-tab-content" style="display: none;">
+                    <div id="dept-bulk-timetable-container" style="padding: 20px;">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+                <div id="dept-tab-customizations" class="dept-tab-content" style="display: none;">
+                    <div id="dept-customizations-container" style="padding: 0;">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. TIMETABLE GENERATOR PANEL -->
+            <section id="generator-panel" class="panel">
+                <div class="action-bar">
+                    <div class="filters-group">
+                        <label for="filter-view-type" style="font-size: 0.85rem; font-weight: 600;">View By:</label>
+                        <select class="select-input" id="filter-view-type">
+                            <option value="section">Class Section</option>
+                            <option value="teacher">Staff Member</option>
+                            <option value="room">Physical Room</option>
+                            <option value="bulk">Bulk View</option>
+                        </select>
+
+                        <!-- Original View Selection Dropdown -->
+                        <label for="filter-view-value" id="filter-view-value-label" style="font-size: 0.85rem; font-weight: 600; margin-left: 8px;">Selection:</label>
+                        <select class="select-input" id="filter-view-value">
+                            <!-- Populated dynamically -->
+                        </select>
+
+                        <!-- Original Department Dropdown -->
+                        <label for="filter-dept-value" id="filter-dept-label" style="font-size: 0.85rem; font-weight: 600; display: none; margin-left: 8px;">Department:</label>
+                        <select class="select-input" id="filter-dept-value" style="display: none;">
+                            <!-- Populated dynamically -->
+                        </select>
+
+                        <!-- Hierarchical Section Filters -->
+                        <label for="filter-hier-year" id="filter-hier-year-label" style="font-size: 0.85rem; font-weight: 600; display: none; margin-left: 8px;">Year:</label>
+                        <select class="select-input" id="filter-hier-year" style="display: none;">
+                        </select>
+
+                        <label for="filter-hier-dept" id="filter-hier-dept-label" style="font-size: 0.85rem; font-weight: 600; display: none; margin-left: 8px;">Department:</label>
+                        <select class="select-input" id="filter-hier-dept" style="display: none;">
+                        </select>
+
+                        <label for="filter-hier-section" id="filter-hier-section-label" style="font-size: 0.85rem; font-weight: 600; display: none; margin-left: 8px;">Section:</label>
+                        <select class="select-input" id="filter-hier-section" style="display: none;">
+                        </select>
+                    </div>
+                    
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-secondary" id="generator-import-btn">
+                            <i data-lucide="upload"></i> Import Data
+                        </button>
+                        <input type="file" id="import-file-input" accept=".json,.csv" style="display:none;">
+                        <button class="btn btn-secondary" onclick="TimetablePreview.show()">
+                            <i data-lucide="eye"></i> Preview
+                        </button>
+                        <button class="btn btn-primary" id="generator-run-btn">
+                            <i data-lucide="refresh-cw"></i> Run CSP Generator
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Schedule Target & Holiday Handling Card -->
+                <div class="card" style="margin-bottom: 24px; border-left: 4px solid hsl(var(--primary));">
+                    <div class="card-header">
+                        <h3 style="display:flex;align-items:center;gap:8px;"><i data-lucide="calendar-check"></i> Semester Schedule Target &amp; Holiday Adjustment</h3>
+                        <button class="btn btn-sm btn-secondary" onclick="app.switchView('academic-calendar')">Manage Holidays / Compensatory Days</button>
+                    </div>
+                    <div style="padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; background: hsl(var(--bg-surface-elevated));">
+                        <div style="flex: 1; min-width: 220px;">
+                            <label style="font-weight:600; font-size:0.85rem; display:block; margin-bottom:4px; color:hsl(var(--text-main));">Configured Working Days Target:</label>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <input type="number" id="gen-working-days-target" class="select-input" style="width:100px; font-weight:700;" value="90" onchange="const c = DataStore.getSemesterConfig(); c.totalWorkingDaysOverride = parseInt(this.value)||null; DataStore.saveSemesterConfig(c); app.showToast('Working days target updated', 'success');">
+                                <span style="font-size:0.8rem; color:hsl(var(--text-secondary));">days per semester/schedule</span>
+                            </div>
+                        </div>
+                        <div style="flex: 2; min-width: 280px; font-size: 0.85rem; color: hsl(var(--text-secondary)); line-height: 1.5;">
+                            <strong style="color: hsl(var(--success));"><i data-lucide="check-circle-2" style="width:14px;height:14px;display:inline;"></i> Automatic Holiday &amp; Saturday Adjustment Active:</strong>
+                            When Special Holidays occur on weekdays (e.g. Monday), any configured Compensatory Saturdays automatically adopt Monday's timetable across all generator and absence substitution views.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scope & Customization Options Card -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header">
+                        <h3 style="display:flex;align-items:center;gap:8px;"><i data-lucide="sliders-horizontal"></i> Generation &amp; Customization Options</h3>
+                    </div>
+                    <div style="padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end; background: hsl(var(--bg-surface-elevated));">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="gen-target-year" style="font-weight:600; font-size:0.85rem; margin-bottom:8px; display:block;">Target Academic Year:</label>
+                            <select class="select-input" id="gen-target-year" style="width:100%;">
+                                <option value="ALL">All Years (1st - 4th)</option>
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="gen-target-dept" style="font-weight:600; font-size:0.85rem; margin-bottom:8px; display:block;">Target Department:</label>
+                            <select class="select-input" id="gen-target-dept" style="width:100%;">
+                                <option value="ALL">All Departments</option>
+                                <option value="CSE">Computer Science (CSE)</option>
+                                <option value="ECE">Electronics (ECE)</option>
+                                <option value="ME">Mechanical (ME)</option>
+                                <option value="CE">Civil (CE)</option>
+                                <option value="IT">Info Tech (IT)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="gen-basis-mode" style="font-weight:600; font-size:0.85rem; margin-bottom:8px; display:block;">Generation Basis / Strategy:</label>
+                            <select class="select-input" id="gen-basis-mode" style="width:100%;">
+                                <option value="scratch">Generate New from Scratch (Selected Scope)</option>
+                                <option value="preserve_basis">On Basis of Previous Year / Existing Schedule (Preserve &amp; Re-integrate)</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="gen-scope" style="font-weight:600; font-size:0.85rem; margin-bottom:8px; display:block;">Generation Scope:</label>
+                            <select class="select-input" id="gen-scope" style="width:100%;" onchange="app.toggleScopeOptions()">
+                                <option value="semester">Whole Semester (All Days)</option>
+                                <option value="day">Specific Day</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="gen-day-group" style="margin-bottom:0; display:none;">
+                            <label for="gen-day" style="font-weight:600; font-size:0.85rem; margin-bottom:8px; display:block;">Select Day to Regenerate:</label>
+                            <select class="select-input" id="gen-day" style="width:100%;">
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                                <option value="Sunday">Sunday</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label for="gen-template" style="font-weight:600; font-size:0.85rem; margin-bottom:8px; display:block;">Use Template:</label>
+                            <select class="select-input" id="gen-template" style="width:100%;">
+                                <option value="">Active Mapped / Default Template</option>
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <div class="form-group" id="gen-preserve-group" style="margin-bottom:0; display:none; align-items: center; height: 38px;">
+                            <label style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:0.85rem; cursor:pointer; user-select:none;">
+                                <input type="checkbox" id="gen-preserve-existing" checked style="width:16px; height:16px;">
+                                Preserve Other Days' Schedule
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Quick Switch Tabs -->
+                
+                <!-- Staff Profiles Overview -->
+                <div class="card" style="margin-bottom: 24px;">
+                    <div class="card-header">
+                        <h3>Imported Staff Profiles & Expertise</h3>
+                    </div>
+                    <div class="data-table-container" style="max-height: 250px; overflow-y: auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Staff ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Expertise Subjects</th>
+                                    <th>8:30-9:30 Slot Attendance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-staff-table-body">
+                                <tr><td colspan="4" style="text-align:center;color:hsl(var(--text-muted));">No staff imported yet.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="timetable-tabs-container" style="display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap;"></div>
+
+                <div id="timetable-view-wrapper">
+                    <!-- Timetable content loaded here -->
+                </div>
+
+                <!-- Timetable Versioning Section -->
+                <div class="card" style="margin-top:24px;">
+                    <div class="card-header">
+                        <h3><i data-lucide="history" style="width:16px;height:16px;"></i> Timetable Version History</h3>
+                        <button class="btn btn-sm btn-secondary" onclick="VersionManager.render()">
+                            <i data-lucide="refresh-cw"></i> Refresh
+                        </button>
+                    </div>
+                    <div id="version-history-container">
+                        <p style="color:hsl(var(--text-muted));text-align:center;padding:20px;">Generate a timetable to create Version 1.</p>
+                    </div>
+                </div>
+            </section>
+
+            
+            <!-- 3. STAFF DIRECTORY PANEL (READ-ONLY) -->
+            <section id="staff-panel" class="panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+                            <div>
+                                <h3>Staff Directory</h3>
+                                <p style="font-size: 0.8rem; color: hsl(var(--text-muted)); margin-top: 4px;">View, edit or add staff members</p>
+                            </div>
+                            <div style="display:flex;gap:8px;">
+                                <button class="btn btn-primary btn-sm" onclick="StaffCRUD.openAdd()" style="display:flex;align-items:center;gap:6px;">
+                                    <i data-lucide="plus" style="width:15px;height:15px;"></i> Add Staff
+                                </button>
+                                <button class="btn btn-secondary" onclick="app.clearAllImportedData()" style="background:hsl(var(--danger)/0.1);color:hsl(var(--danger));border:none;font-size:0.8rem;padding:6px 12px;">
+                                    <i data-lucide="trash-2" style="width:14px;height:14px;"></i> Clear All Data
+                                </button>
+                            </div>
+                        </div>
+</div>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Staff ID</th>
+                                    <th>Staff Name</th>
+                                    <th>Department</th>
+                                    <th>Expertise</th>
+                                    <th>Workload</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staff-table-body">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. SUBJECTS & LABS PANEL (READ-ONLY) -->
+            <section id="subjects-panel" class="panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Subjects & Labs</h3>
+                            <p style="font-size: 0.8rem; color: hsl(var(--text-muted)); margin-top: 4px;">View, edit or add subjects</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="SubjectCRUD.openAdd()" style="display:flex;align-items:center;gap:6px;">
+                            <i data-lucide="plus" style="width:15px;height:15px;"></i> Add Subject
+                        </button>
+                    </div>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject Code</th>
+                                    <th>Subject Name</th>
+                                    <th>Department</th>
+                                    <th>Year</th>
+                                    <th>Semester</th>
+                                    <th>Subject Type</th>
+                                    <th>Hours per Week</th>
+                                    <th>L-T-P-C</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subject-table-body">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <!-- New Controls for Editing Subject Hours -->
+                    <div class="card" style="margin-top:16px;">
+                        <div class="card-header"><h4>Edit Subject Hours</h4></div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label for="subject-select">Select Subject:</label>
+                                <select id="subject-select" class="select-input" style="width:100%;"></select>
+                            </div>
+                            <div class="form-group" style="margin-top:8px;">
+                                <label for="hours-input">Hours per Week:</label>
+                                <input type="number" id="hours-input" class="input-field" min="0" style="width:100%;" />
+                            </div>
+                            <button class="btn btn-primary" id="save-hours-btn" style="margin-top:8px;">Save Hours</button>
+                        </div>
+                    </div>
+                    <!-- Regulations Configuration -->
+                    <div class="card" style="margin-top:16px;">
+                        <div class="card-header"><h4>Regulations</h4></div>
+                        <div class="card-body" id="regulations-panel">
+                            <div class="form-group">
+                                <label for="max-lecture-hours">Max Lecture Hours/Week:</label>
+                                <input type="number" id="max-lecture-hours" class="input-field" min="0" style="width:100%;" />
+                            </div>
+                            <div class="form-group" style="margin-top:8px;">
+                                <label for="max-lab-hours">Max Lab Hours/Week:</label>
+                                <input type="number" id="max-lab-hours" class="input-field" min="0" style="width:100%;" />
+                            </div>
+                            <div class="form-group" style="margin-top:8px;">
+                                <label for="min-backup-coverage">Min Backup Coverage (%):</label>
+                                <input type="number" id="min-backup-coverage" class="input-field" min="0" max="100" style="width:100%;" />
+                            </div>
+                            <div class="form-group" style="margin-top:8px;">
+                                <label for="allow-soft-violations">
+                                    <input type="checkbox" id="allow-soft-violations" /> Allow Soft Violations
+                                </label>
+                            </div>
+                        <button class="btn btn-primary" id="save-regulations-btn" style="margin-top:8px;">Save Regulations</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- 5. ABSENCE / DAILY ATTENDANCE PANEL -->
+            <section id="absence-panel" class="panel">
+
+                <!-- Header bar with live stats -->
+                <div class="card" style="margin-bottom:20px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;flex-wrap:wrap;gap:12px;">
+                        <div>
+                            <h3 style="margin:0 0 4px;"><i data-lucide="calendar-clock" style="width:18px;height:18px;vertical-align:-3px;margin-right:6px;"></i>Daily Attendance – <span id="att-today-label"></span></h3>
+                            <p style="margin:0;font-size:0.8rem;color:hsl(var(--text-muted));">Track staff presence and trigger instant substitutions.</p>
+                        </div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <input type="date" id="att-date-picker" class="select-input" style="width:160px;" />
+                            <select id="att-dept-filter" class="select-input" style="width:180px;">
+                                <option value="">All Departments</option>
+                            </select>
+                            <button class="btn btn-secondary" onclick="app.exportAttendanceCSV()" title="Export to CSV">
+                                <i data-lucide="download"></i> Export
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Summary stat cards -->
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border-top:1px solid hsl(var(--border-color));">
+                        <div style="padding:16px 20px;text-align:center;border-right:1px solid hsl(var(--border-color));">
+                            <div id="att-stat-total" style="font-size:1.8rem;font-weight:700;color:hsl(var(--primary));">0</div>
+                            <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:2px;">Total Staff</div>
+                        </div>
+                        <div style="padding:16px 20px;text-align:center;border-right:1px solid hsl(var(--border-color));">
+                            <div id="att-stat-present" style="font-size:1.8rem;font-weight:700;color:hsl(var(--success));">0</div>
+                            <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:2px;">Present</div>
+                        </div>
+                        <div style="padding:16px 20px;text-align:center;border-right:1px solid hsl(var(--border-color));">
+                            <div id="att-stat-absent" style="font-size:1.8rem;font-weight:700;color:hsl(var(--danger));">0</div>
+                            <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:2px;">Absent</div>
+                        </div>
+                        <div style="padding:16px 20px;text-align:center;">
+                            <div id="att-stat-rate" style="font-size:1.8rem;font-weight:700;color:hsl(var(--warning));">0%</div>
+                            <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:2px;">Attendance Rate</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-layout">
+                    <!-- LEFT: Staff list & absence reporter -->
+                    <div class="dashboard-main" style="display:flex;flex-direction:column;gap:16px;">
+
+                        <!-- Report Absence -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i data-lucide="shield-alert" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;"></i>Report Staff Absence</h3>
+                            </div>
+                            <div style="padding:16px;">
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+                                    <div class="form-group">
+                                        <label for="absent-staff-select">Select Absent Staff:</label>
+                                        <select class="select-input" id="absent-staff-select" style="width:100%;">
+                                            <!-- Filled dynamically -->
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="absence-reason-select">Reason:</label>
+                                        <select class="select-input" id="absence-reason-select" style="width:100%;">
+                                            <option value="Sick Leave">Sick Leave</option>
+                                            <option value="Personal">Personal</option>
+                                            <option value="Conference">Conference / Training</option>
+                                            <option value="Emergency">Emergency</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:12px;">
+                                    <label for="absence-notes">Notes (optional):</label>
+                                    <input type="text" id="absence-notes" class="select-input" placeholder="Additional details..." style="width:100%;">
+                                </div>
+                                <div style="display:flex;justify-content:flex-end;gap:8px;">
+                                    <button class="btn btn-secondary" onclick="app.markAllPresent()">
+                                        <i data-lucide="check-circle"></i> Reset All to Present
+                                    </button>
+                                    <button class="btn btn-danger" id="trigger-absence-btn">
+                                        <i data-lucide="shield-alert"></i> Process Absence &amp; Auto-Substitute
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Staff Attendance Board -->
+                        <div class="card">
+                            <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                                <h3><i data-lucide="users" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;"></i>Staff Attendance Board</h3>
+                                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                                    <!-- Global bulk toggle -->
+                                    <div style="display:flex;align-items:center;gap:10px;padding:6px 14px;border-radius:8px;background:hsl(var(--bg-secondary));border:1px solid hsl(var(--border-color));">
+                                        <span style="font-size:0.8rem;color:hsl(var(--text-muted));">Mark All:</span>
+                                        <button id="bulk-all-present-btn" onclick="app.bulkMarkAll('present')" style="font-size:0.78rem;padding:4px 12px;border-radius:6px;background:hsl(var(--success)/0.15);color:hsl(var(--success));border:1px solid hsl(var(--success)/0.3);cursor:pointer;font-weight:600;transition:all 0.2s;">
+                                            ✓ All Present
+                                        </button>
+                                        <!-- Global slide toggle -->
+                                        <label class="att-global-toggle" title="Toggle all staff between Present/Absent" style="display:flex;align-items:center;gap:0;cursor:pointer;">
+                                            <input type="checkbox" id="global-att-toggle" onchange="app.onGlobalToggleChange(this.checked)" style="display:none;">
+                                            <div id="global-toggle-track" style="width:48px;height:26px;border-radius:13px;background:hsl(var(--success));position:relative;transition:background 0.25s;box-shadow:0 2px 6px rgba(0,0,0,0.3);">
+                                                <div id="global-toggle-thumb" style="width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:3px;left:3px;transition:transform 0.25s;box-shadow:0 1px 4px rgba(0,0,0,0.25);"></div>
+                                            </div>
+                                        </label>
+                                        <button id="bulk-all-absent-btn" onclick="app.bulkMarkAll('absent')" style="font-size:0.78rem;padding:4px 12px;border-radius:6px;background:hsl(var(--danger)/0.1);color:hsl(var(--danger));border:1px solid hsl(var(--danger)/0.2);cursor:pointer;font-weight:600;transition:all 0.2s;">
+                                            ✕ All Absent
+                                        </button>
+                                    </div>
+                                    <input type="text" id="att-search" class="select-input" placeholder="Search staff..." style="width:170px;font-size:0.8rem;padding:6px 10px;">
+                                </div>
+                            </div>
+                            <div class="data-table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Staff ID</th>
+                                            <th>Name</th>
+                                            <th>Department</th>
+                                            <th>Present / Absent</th>
+                                            <th>Reason</th>
+                                            <th>Subjects</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="active-absences-body">
+                                        <!-- Populated via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Active Absences Tracker -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i data-lucide="alert-circle" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;color:hsl(var(--danger));"></i>Active Absences Today</h3>
+                            </div>
+                            <div class="data-table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Staff ID</th>
+                                            <th>Name</th>
+                                            <th>Department</th>
+                                            <th>Email</th>
+                                            <th>Reason</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="active-absences-table-body">
+                                        <!-- Filled dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Substitution Logs & Mini Chart -->
+                    <div class="dashboard-side">
+                        <!-- Mini attendance chart -->
+                        <div class="card" style="margin-bottom:16px;">
+                            <div class="card-header">
+                                <h3><i data-lucide="pie-chart" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px;"></i>Attendance Breakdown</h3>
+                            </div>
+                            <div style="padding:16px;">
+                                <canvas id="attendanceMiniChart" height="180"></canvas>
+                            </div>
+                        </div>
+                        <!-- Substitution logs -->
+                        <div class="card" style="flex:1;">
+                            <div class="card-header">
+                                <h3><i data-lucide="file-text" style="width:15px;height:15px;vertical-align:-2px;margin-right:6px;"></i>Substitution Audit Logs</h3>
+                            </div>
+                            <div class="log-feed" id="absence-log-feed">
+                                <!-- Logs filled dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ACADEMIC CALENDAR PANEL -->
+            <section id="academic-calendar-panel" class="panel">
+                <div class="acal-grid">
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i data-lucide="calendar-off"></i> Special Holidays</h3>
+                            </div>
+                            <div class="acal-form-row">
+                                <div class="form-group">
+                                    <label for="acal-hol-date">Date</label>
+                                    <input type="date" class="select-input" id="acal-hol-date">
+                                </div>
+                                <div class="form-group">
+                                    <label for="acal-hol-name">Holiday Name</label>
+                                    <input type="text" class="select-input" id="acal-hol-name" placeholder="e.g. Republic Day">
+                                </div>
+                                <button class="btn btn-primary btn-sm" onclick="AcademicCalendar.addHoliday()" style="height:38px;">
+                                    <i data-lucide="plus"></i> Add
+                                </button>
+                            </div>
+                            <div id="acal-holidays-list"></div>
+                        </div>
+
+                        <div class="card" style="margin-top:20px;">
+                            <div class="card-header">
+                                <h3><i data-lucide="repeat"></i> Compensatory / Rescheduled Days</h3>
+                            </div>
+                            <p style="font-size:0.82rem;color:hsl(var(--text-muted));margin-bottom:14px;line-height:1.5;">When a holiday causes loss of classes, assign a compensatory day. The chosen date will follow the timetable of the designated day (e.g., a Saturday acting as Monday).</p>
+                            <div class="acal-form-row">
+                                <div class="form-group">
+                                    <label for="acal-comp-date">Compensatory Date</label>
+                                    <input type="date" class="select-input" id="acal-comp-date">
+                                </div>
+                                <div class="form-group">
+                                    <label for="acal-comp-actas">Follows Timetable Of</label>
+                                    <select class="select-input" id="acal-comp-actas">
+                                        <option value="Monday">Monday</option>
+                                        <option value="Tuesday">Tuesday</option>
+                                        <option value="Wednesday">Wednesday</option>
+                                        <option value="Thursday">Thursday</option>
+                                        <option value="Friday">Friday</option>
+                                        <option value="Saturday">Saturday</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="acal-comp-reason">Reason</label>
+                                    <input type="text" class="select-input" id="acal-comp-reason" placeholder="e.g. Republic Day loss">
+                                </div>
+                                <button class="btn btn-primary btn-sm" onclick="AcademicCalendar.addCompensatoryDay()" style="height:38px;">
+                                    <i data-lucide="plus"></i> Add
+                                </button>
+                            </div>
+                            <div id="acal-comp-list"></div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Semester Config -->
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i data-lucide="ruler"></i> Semester / Schedule Duration</h3>
+                            </div>
+                            <div class="acal-form-row">
+                                <div class="form-group">
+                                    <label for="acal-sem-start">Start Date</label>
+                                    <input type="date" class="select-input" id="acal-sem-start">
+                                </div>
+                                <div class="form-group">
+                                    <label for="acal-sem-end">End Date</label>
+                                    <input type="date" class="select-input" id="acal-sem-end">
+                                </div>
+                                <button class="btn btn-primary btn-sm" onclick="SemesterManager.saveConfig()" style="height:38px;">
+                                    <i data-lucide="save"></i> Save
+                                </button>
+                            </div>
+                            <div id="acal-sem-stats"></div>
+                            <div style="margin-top:16px;">
+                                <div class="form-group">
+                                    <label for="acal-sem-override">Configure Number of Working Days for Schedule (Target / Override)</label>
+                                    <div style="display:flex;gap:8px;align-items:center;">
+                                        <input type="number" class="select-input" id="acal-sem-override" placeholder="Auto" style="width:120px;">
+                                        <button class="btn btn-sm btn-secondary" onclick="SemesterManager.applyOverride()">Set Working Days</button>
+                                        <button class="btn btn-sm btn-secondary" onclick="SemesterManager.clearOverride()" style="font-size:0.75rem;">Reset to Auto</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card" style="margin-top:20px;">
+                            <div class="card-header">
+                                <h3><i data-lucide="bar-chart-2"></i> Per-Day Breakdown</h3>
+                            </div>
+                            <div id="acal-day-breakdown"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 6. REPORTS & ANALYTICS PANEL -->
+            <section id="reports-panel" class="panel">
+
+                <!-- Top KPI Cards -->
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:20px;">
+                    <div class="card" style="padding:20px;text-align:center;">
+                        <div id="rpt-total-slots" style="font-size:2rem;font-weight:700;color:hsl(var(--primary));">0</div>
+                        <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:4px;">Total Scheduled Slots</div>
+                    </div>
+                    <div class="card" style="padding:20px;text-align:center;">
+                        <div id="rpt-subbed-slots" style="font-size:2rem;font-weight:700;color:hsl(var(--warning));">0</div>
+                        <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:4px;">Substituted Slots</div>
+                    </div>
+                    <div class="card" style="padding:20px;text-align:center;">
+                        <div id="rpt-coverage-pct" style="font-size:2rem;font-weight:700;color:hsl(var(--success));">-</div>
+                        <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:4px;">Coverage Rate</div>
+                    </div>
+                    <div class="card" style="padding:20px;text-align:center;">
+                        <div id="rpt-overloaded" style="font-size:2rem;font-weight:700;color:hsl(var(--danger));">0</div>
+                        <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:4px;">Overloaded Staff</div>
+                    </div>
+                    <div class="card" style="padding:20px;text-align:center;">
+                        <div id="rpt-avg-load" style="font-size:2rem;font-weight:700;color:hsl(220 80% 65%);">0</div>
+                        <div style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:4px;">Avg Hours / Staff</div>
+                    </div>
+                </div>
+
+                <!-- Filter & Export bar -->
+                <div class="card" style="margin-bottom:20px;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <select id="rpt-dept-filter" class="select-input" style="width:180px;">
+                        <option value="">All Departments</option>
+                    </select>
+                    <select id="rpt-chart-type" class="select-input" style="width:160px;">
+                        <option value="bar">Bar Chart</option>
+                        <option value="horizontalBar">Horizontal Bar</option>
+                    </select>
+                    <button class="btn btn-primary" onclick="app.refreshReports()">
+                        <i data-lucide="refresh-cw"></i> Refresh
+                    </button>
+                    <button class="btn btn-secondary" onclick="app.exportReportCSV()">
+                        <i data-lucide="download"></i> Export CSV
+                    </button>
+                    <button class="btn btn-secondary" onclick="app.printReport()">
+                        <i data-lucide="printer"></i> Print
+                    </button>
+                </div>
+
+                <!-- Charts Row -->
+                <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px;">
+                    <!-- Workload Distribution -->
+                    <div class="card">
+                        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+                            <div>
+                                <h3><i data-lucide="bar-chart-3" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;"></i>Staff Workload Distribution</h3>
+                                <p style="color:hsl(var(--text-muted));font-size:0.78rem;margin:2px 0 0;">Assigned hours vs max weekly limit per faculty member.</p>
+                            </div>
+                        </div>
+                        <div style="padding:16px;height:280px;">
+                            <canvas id="workloadChart"></canvas>
+                        </div>
+                    </div>
+                    <!-- Coverage Doughnut -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i data-lucide="pie-chart" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;"></i>Coverage Stats</h3>
+                            <p style="color:hsl(var(--text-muted));font-size:0.78rem;margin:2px 0 0;">Distribution of regular, substituted &amp; unassigned slots.</p>
+                        </div>
+                        <div style="padding:16px;height:280px;">
+                            <canvas id="coverageChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dept Load + Absence History row -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i data-lucide="layers" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;"></i>Department-wise Load</h3>
+                        </div>
+                        <div style="padding:16px;height:240px;">
+                            <canvas id="deptLoadChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i data-lucide="trending-up" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;"></i>Absence Trend</h3>
+                            <p style="color:hsl(var(--text-muted));font-size:0.78rem;margin:2px 0 0;">Number of absences logged per session.</p>
+                        </div>
+                        <div style="padding:16px;height:240px;">
+                            <canvas id="absenceTrendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Faculty Load Table -->
+                <div class="card">
+                    <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
+                        <h3><i data-lucide="table" style="width:16px;height:16px;vertical-align:-2px;margin-right:6px;"></i>Faculty Load Details</h3>
+                        <input type="text" id="rpt-load-search" class="select-input" placeholder="Search faculty..." style="width:200px;font-size:0.8rem;padding:6px 10px;">
+                    </div>
+                    <div class="data-table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Staff ID</th>
+                                    <th>Name</th>
+                                    <th>Department</th>
+                                    <th>Assigned Hrs</th>
+                                    <th>Max Hrs</th>
+                                    <th>Load %</th>
+                                    <th>Status</th>
+                                    <th>Substituted</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rpt-load-table-body">
+                                <tr><td colspan="8" style="text-align:center;color:hsl(var(--text-muted));">Click Refresh to load data.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 7. TIMETABLE SETTINGS PANEL -->
+            <section id="timetable-settings-panel" class="panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i data-lucide="settings-2"></i> Timetable Settings</h3>
+                    </div>
+                    <div id="tt-settings-tabnav" class="ext-tab-nav"></div>
+                    <div id="tt-settings-content" style="padding:20px;">
+                        <p style="color:hsl(var(--text-muted));">Loading...</p>
+                    </div>
+                </div>
+
+                <!-- Faculty Preferences Section -->
+                <div class="card" style="margin-top:24px;">
+                    <div class="card-header">
+                        <h3><i data-lucide="user-cog"></i> Faculty Preferences</h3>
+                    </div>
+                    <div style="display:grid;grid-template-columns:280px 1fr;gap:0;">
+                        <div style="border-right:1px solid hsl(var(--border-color));padding:16px;">
+                            <p style="font-size:0.8rem;color:hsl(var(--text-muted));margin-bottom:12px;">Select a faculty member:</p>
+                            <div id="fp-staff-list" style="display:flex;flex-direction:column;gap:4px;max-height:500px;overflow-y:auto;"></div>
+                        </div>
+                        <div id="fp-editor" style="padding:20px;">
+                            <p style="color:hsl(var(--text-muted));text-align:center;padding:40px 0;">Select a faculty member to edit their preferences.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Extended Import Section -->
+                <div class="card" style="margin-top:24px;">
+                    <div class="card-header">
+                        <h3><i data-lucide="upload-cloud"></i> Extended Import</h3>
+                    </div>
+                    <div style="padding:20px;display:flex;flex-wrap:wrap;gap:12px;">
+                        <button class="btn btn-secondary" onclick="ExtendedImport.openModal('availability')">
+                            <i data-lucide="calendar-check"></i> Import Faculty Availability
+                        </button>
+                        <button class="btn btn-secondary" onclick="ExtendedImport.openModal('template')">
+                            <i data-lucide="layout-template"></i> Import Template
+                        </button>
+                        <button class="btn btn-secondary" onclick="ExtendedImport.openModal('rules')">
+                            <i data-lucide="gauge"></i> Import Workload Rules
+                        </button>
+                        <button class="btn btn-secondary" onclick="ExtendedImport.openModal('backup')">
+                            <i data-lucide="users"></i> Import Backup Faculty
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 8. FACULTY SUBSTITUTION PANEL -->
+            <section id="faculty-substitution-panel" class="panel">
+                <div class="dashboard-layout">
+                    <!-- Left: Faculty Selector -->
+                    <div class="dashboard-main">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3><i data-lucide="user-check"></i> Select Absent Faculty</h3>
+                                <div style="display:flex;gap:8px;">
+                                    <input type="date" class="select-input" id="sub-date" style="width:auto;">
+                                    <select class="select-input" id="sub-dept-filter" style="width:auto;">
+                                        <option value="">All Departments</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div style="padding:12px 16px;border-bottom:1px solid hsl(var(--border-color));">
+                                <input type="text" class="select-input" id="sub-search" placeholder="Search faculty..." style="width:100%;">
+                            </div>
+                            <div id="sub-faculty-list" style="display:flex;flex-direction:column;gap:4px;padding:12px;max-height:300px;overflow-y:auto;"></div>
+                        </div>
+
+                        <div class="card" style="margin-top:16px;">
+                            <div class="card-header"><h3><i data-lucide="alert-triangle"></i> Affected Classes &amp; Recommendations</h3></div>
+                            <div id="sub-affected-container" style="padding:16px;">
+                                <p style="color:hsl(var(--text-muted));text-align:center;padding:30px;">Select a faculty member and date to view affected classes.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Substitution History -->
+                    <div class="dashboard-side">
+                        <div class="card" style="height:100%;">
+                            <div class="card-header">
+                                <h3><i data-lucide="history"></i> Substitution History</h3>
+                                <button class="btn btn-sm btn-secondary" onclick="SubstitutionManager.renderHistory()">
+                                    <i data-lucide="refresh-cw"></i>
+                                </button>
+                            </div>
+                            <div id="sub-history-list" style="padding:12px;overflow-y:auto;max-height:600px;">
+                                <p style="color:hsl(var(--text-muted));text-align:center;padding:20px;">No history yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 9. AUDIT LOGS PANEL -->
+            <section id="audit-logs-panel" class="panel">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i data-lucide="clipboard-list"></i> System Audit Logs</h3>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" class="select-input" placeholder="Filter logs..." style="width:200px;"
+                                   oninput="AuditLogViewer.filter = this.value; AuditLogViewer.render()">
+                            <button class="btn btn-sm btn-secondary" onclick="AuditLogViewer.render()">
+                                <i data-lucide="refresh-cw"></i> Refresh
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="if(confirm('Clear all audit logs?')){DataStore.saveAuditLogs([]);AuditLogViewer.render();}">
+                                <i data-lucide="trash-2"></i> Clear
+                            </button>
+                        </div>
+                    </div>
+                    <div style="padding:16px;">
+                        <div id="audit-log-list">
+                            <p style="color:hsl(var(--text-muted));text-align:center;padding:30px;">No audit logs yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 10. UNIVERSITY REGULATIONS PANEL -->
+            <section id="university-regulations-panel" class="panel">
+                <div class="card" style="margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;">
+                    <div style="display:flex;align-items:center;gap:0;border-bottom:2px solid hsl(var(--border-color));overflow-x:auto;">
+                        <button class="dept-tab-btn" id="reg-tab-btn-catalog" onclick="RegulationManager.switchTab('catalog')" style="padding:14px 24px;border:none;background:none;cursor:pointer;font-weight:600;font-size:0.85rem;color:hsl(var(--text-secondary));border-bottom:3px solid transparent;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;gap:8px;">
+                            <i data-lucide="book-open" style="width:16px;height:16px;"></i> L-T-P-C Catalog
+                        </button>
+                        <button class="dept-tab-btn" id="reg-tab-btn-compliance" onclick="RegulationManager.switchTab('compliance')" style="padding:14px 24px;border:none;background:none;cursor:pointer;font-weight:600;font-size:0.85rem;color:hsl(var(--text-secondary));border-bottom:3px solid transparent;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;gap:8px;">
+                            <i data-lucide="shield-check" style="width:16px;height:16px;"></i> Compliance Validator
+                        </button>
+                        <button class="dept-tab-btn" id="reg-tab-btn-rules" onclick="RegulationManager.switchTab('rules')" style="padding:14px 24px;border:none;background:none;cursor:pointer;font-weight:600;font-size:0.85rem;color:hsl(var(--text-secondary));border-bottom:3px solid transparent;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;gap:8px;">
+                            <i data-lucide="sliders-horizontal" style="width:16px;height:16px;"></i> Schedule Rules
+                        </button>
+                        <button class="dept-tab-btn" id="reg-tab-btn-conflicts" onclick="RegulationManager.switchTab('conflicts')" style="padding:14px 24px;border:none;background:none;cursor:pointer;font-weight:600;font-size:0.85rem;color:hsl(var(--text-secondary));border-bottom:3px solid transparent;transition:all 0.2s;white-space:nowrap;display:flex;align-items:center;gap:8px;">
+                            <i data-lucide="alert-triangle" style="width:16px;height:16px;"></i> Conflict Detection
+                        </button>
+                    </div>
+                </div>
+                <div id="reg-tab-catalog" class="dept-tab-content" style="display:block;"><div id="reg-catalog-container"></div></div>
+                <div id="reg-tab-compliance" class="dept-tab-content" style="display:none;"><div id="reg-compliance-container"></div></div>
+                <div id="reg-tab-rules" class="dept-tab-content" style="display:none;"><div id="reg-rules-container"></div></div>
+                <div id="reg-tab-conflicts" class="dept-tab-content" style="display:none;"><div id="reg-conflicts-container"></div></div>
+            </section>
+        </main>
+    </div>
+
+
+    <!-- SLOT ADJUSTMENT MODAL -->
+    <div class="modal-overlay" id="slot-modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Adjust Timetable Slot</h3>
+                <span class="modal-close" id="slot-modal-close"><i data-lucide="x"></i></span>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="slot-form-id">
+                <div style="background-color: hsl(var(--bg-surface-elevated)); border: 1px solid hsl(var(--border-color)); padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 16px;">
+                    <p style="font-size: 0.85rem; font-weight: 600; color: hsl(var(--text-secondary));">Adjusting class slot for:</p>
+                    <p id="slot-info-summary" style="font-size: 1rem; font-weight: 700; margin-top: 4px;"></p>
+                </div>
+                <div class="form-group">
+                    <label for="slot-form-teacher">Primary Teacher:</label>
+                    <select class="select-input" id="slot-form-teacher" style="width: 100%;">
+                        <!-- Filled dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="slot-form-backup">Backup Teacher:</label>
+                    <select class="select-input" id="slot-form-backup" style="width: 100%;">
+                        <!-- Filled dynamically -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="slot-form-room">Physical Room / Lab:</label>
+                    <select class="select-input" id="slot-form-room" style="width: 100%;">
+                        <!-- Filled dynamically -->
+                    </select>
+                </div>
+
+                <!-- Real-time Conflict validation checklist inside modal -->
+                <div style="margin-top: 16px; border-top: 1px solid hsl(var(--border-color)); padding-top: 16px;">
+                    <p style="font-size: 0.8rem; font-weight: 600; color: hsl(var(--text-secondary)); margin-bottom: 8px;">Real-time Verification:</p>
+                    <div id="modal-conflict-warnings" style="display: flex; flex-direction: column; gap: 8px;">
+                        <!-- Conflict messages are printed here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="slot-modal-cancel">Cancel</button>
+                <button class="btn btn-primary" id="slot-modal-save">Apply Adjustment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Notifications container -->
+    <div id="toast-container"></div>    <!-- IMPORT DATA MODAL -->
+    <div class="modal-overlay" id="import-modal-overlay">
+        <div class="modal" style="max-width: 780px; width: 95%;">
+            <div class="modal-header">
+                <h3 id="import-modal-title" style="display:flex;align-items:center;gap:10px;"><i data-lucide="upload-cloud" style="width:20px;height:20px;"></i> Import Data &amp; Auto-Generate Timetable</h3>
+                <span class="modal-close" id="import-modal-close"><i data-lucide="x"></i></span>
+            </div>
+
+            <!-- Tab Nav -->
+            <div style="display:flex;border-bottom:2px solid hsl(var(--border-color));padding:0 24px;background:hsl(var(--bg-surface-elevated));gap:0;">
+                <button id="import-tab-upload" onclick="app._switchImportTab('upload')"
+                    style="padding:12px 20px;border:none;background:none;cursor:pointer;font-size:0.88rem;font-weight:600;color:hsl(var(--primary));border-bottom:2px solid hsl(var(--primary));margin-bottom:-2px;display:flex;align-items:center;gap:6px;">
+                    <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Upload File
+                </button>
+                <button id="import-tab-template" onclick="app._switchImportTab('template')"
+                    style="padding:12px 20px;border:none;background:none;cursor:pointer;font-size:0.88rem;font-weight:600;color:hsl(var(--text-muted));border-bottom:2px solid transparent;margin-bottom:-2px;display:flex;align-items:center;gap:6px;">
+                    <i data-lucide="layout-list" style="width:15px;height:15px;"></i> Template Reference
+                </button>
+            </div>
+
+            <div class="modal-body" style="padding:0;max-height:72vh;overflow-y:auto;">
+
+                <!-- ── TAB: Upload ── -->
+                <div id="import-tab-panel-upload" style="padding:24px;">
+                    <div style="background:hsl(var(--bg-surface-elevated));border:1px solid hsl(var(--border-color));border-radius:var(--radius-md);padding:16px;margin-bottom:14px;font-size:0.85rem;">
+                        <h4 style="margin-bottom:8px;font-size:0.95rem;display:flex;align-items:center;gap:8px;">
+                            <i data-lucide="file-spreadsheet" style="color:hsl(var(--primary));"></i>
+                            Upload Master Dataset
+                        </h4>
+                        <p style="color:hsl(var(--text-secondary));margin-bottom:12px;line-height:1.5;">
+                            Upload an Excel or JSON file. Faculty, subjects and section entities are extracted automatically — missing IDs are assigned on the fly.
+                        </p>
+
+                        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                            <span style="background:hsl(30,90%,50%,0.15);color:hsl(30,80%,40%);border-radius:4px;padding:4px 8px;font-size:0.75rem;font-weight:700;">📗 Excel (.xlsx) — Recommended</span>
+                            <span style="background:hsl(210,90%,55%,0.15);color:hsl(210,90%,55%);border-radius:4px;padding:4px 8px;font-size:0.75rem;font-weight:700;">📄 JSON</span>
+                        </div>
+
+                        <div style="background:hsl(var(--primary)/0.05);padding:10px 14px;border-radius:6px;border-left:3px solid hsl(var(--primary));margin-bottom:16px;font-size:0.8rem;color:hsl(var(--text-muted));">
+                            💡 Not sure of the format? Switch to the <strong style="color:hsl(var(--primary));cursor:pointer;" onclick="app._switchImportTab('template')">Template Reference</strong> tab to see exactly what columns are expected.
+                        </div>
+
+                        <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:hsl(var(--bg-body));padding:16px;border:1px dashed hsl(var(--border-color));border-radius:8px;justify-content:center;">
+                            <button class="btn btn-primary" id="import-master-file-btn" style="font-size:0.9rem;padding:10px 20px;">
+                                <i data-lucide="upload-cloud"></i> Choose File
+                            </button>
+                            <input type="file" id="import-master-input" accept=".json,.xlsx,.xls" style="display:none;">
+                            <button class="btn btn-secondary" id="import-master-sample-btn" style="font-size:0.8rem;padding:8px 16px;">
+                                Use Sample Data
+                            </button>
+                        </div>
+                        <div style="text-align:center;margin-top:10px;">
+                            <span id="import-master-filename" style="font-size:0.85rem;color:hsl(var(--text-muted));font-weight:600;">No file chosen</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── TAB: Template Reference ── -->
+                <div id="import-tab-panel-template" style="padding:24px;display:none;">
+
+                    <!-- Format Toggle -->
+                    <div style="display:flex;gap:8px;margin-bottom:16px;">
+                        <button id="tpl-btn-excel" onclick="app._switchTplFormat('excel')"
+                            style="padding:7px 18px;border-radius:20px;border:1.5px solid hsl(var(--primary));background:hsl(var(--primary));color:#fff;font-size:0.82rem;font-weight:600;cursor:pointer;">
+                            📗 Excel Format
+                        </button>
+                        <button id="tpl-btn-json" onclick="app._switchTplFormat('json')"
+                            style="padding:7px 18px;border-radius:20px;border:1.5px solid hsl(var(--border-color));background:transparent;color:hsl(var(--text-secondary));font-size:0.82rem;font-weight:600;cursor:pointer;">
+                            📄 JSON Format
+                        </button>
+                    </div>
+
+                    <!-- Excel Format -->
+                    <div id="tpl-panel-excel">
+                        <p style="font-size:0.82rem;color:hsl(var(--text-muted));margin-bottom:14px;">
+                            Create an Excel workbook with these sheets. Column headers must match exactly. <strong>id</strong> and <strong>code</strong> columns are optional — they are auto-generated if left blank.
+                        </p>
+
+                        <!-- Staff Sheet -->
+                        <div style="margin-bottom:18px;">
+                            <div style="font-size:0.82rem;font-weight:700;color:hsl(var(--primary));margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                                <i data-lucide="users" style="width:13px;height:13px;"></i> Sheet: <code style="background:hsl(var(--primary)/0.1);padding:1px 6px;border-radius:4px;">Staff</code>
+                            </div>
+                            <div style="overflow-x:auto;border-radius:8px;border:1px solid hsl(var(--border-color));">
+                                <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                                    <thead>
+                                        <tr style="background:hsl(var(--primary)/0.08);">
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">id</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">name</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">dept</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">designation</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">maxHoursPerWeek</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">subjects</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr style="background:hsl(var(--bg-body));">
+                                            <td style="padding:7px 10px;color:hsl(var(--text-muted));font-style:italic;">ST01 <em style="font-size:0.7rem;">(optional)</em></td>
+                                            <td style="padding:7px 10px;">Dr. John Doe</td>
+                                            <td style="padding:7px 10px;">CSE</td>
+                                            <td style="padding:7px 10px;">Professor</td>
+                                            <td style="padding:7px 10px;">18</td>
+                                            <td style="padding:7px 10px;">CS101, CS102</td>
+                                        </tr>
+                                        <tr style="background:hsl(var(--bg-surface-elevated));">
+                                            <td style="padding:7px 10px;color:hsl(var(--text-muted));font-style:italic;">ST02 <em style="font-size:0.7rem;">(optional)</em></td>
+                                            <td style="padding:7px 10px;">Dr. Sarah Smith</td>
+                                            <td style="padding:7px 10px;">ECE</td>
+                                            <td style="padding:7px 10px;">Associate Professor</td>
+                                            <td style="padding:7px 10px;">15</td>
+                                            <td style="padding:7px 10px;">EC101</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Subjects Sheet -->
+                        <div style="margin-bottom:18px;">
+                            <div style="font-size:0.82rem;font-weight:700;color:hsl(var(--primary));margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                                <i data-lucide="book-open" style="width:13px;height:13px;"></i> Sheet: <code style="background:hsl(var(--primary)/0.1);padding:1px 6px;border-radius:4px;">Subjects</code>
+                            </div>
+                            <div style="overflow-x:auto;border-radius:8px;border:1px solid hsl(var(--border-color));">
+                                <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                                    <thead>
+                                        <tr style="background:hsl(var(--primary)/0.08);">
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">code</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">name</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">dept</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">year</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">semester</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">type</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">hoursPerWeek</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr style="background:hsl(var(--bg-body));">
+                                            <td style="padding:7px 10px;color:hsl(var(--text-muted));font-style:italic;">CS101 <em style="font-size:0.7rem;">(optional)</em></td>
+                                            <td style="padding:7px 10px;">Introduction to Programming</td>
+                                            <td style="padding:7px 10px;">CSE</td>
+                                            <td style="padding:7px 10px;">Y1</td>
+                                            <td style="padding:7px 10px;">S1</td>
+                                            <td style="padding:7px 10px;">Theory</td>
+                                            <td style="padding:7px 10px;">3</td>
+                                        </tr>
+                                        <tr style="background:hsl(var(--bg-surface-elevated));">
+                                            <td style="padding:7px 10px;color:hsl(var(--text-muted));font-style:italic;">CS102 <em style="font-size:0.7rem;">(optional)</em></td>
+                                            <td style="padding:7px 10px;">Programming Lab</td>
+                                            <td style="padding:7px 10px;">CSE</td>
+                                            <td style="padding:7px 10px;">Y1</td>
+                                            <td style="padding:7px 10px;">S1</td>
+                                            <td style="padding:7px 10px;">Practical/Lab</td>
+                                            <td style="padding:7px 10px;">4</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Sections Sheet -->
+                        <div style="margin-bottom:18px;">
+                            <div style="font-size:0.82rem;font-weight:700;color:hsl(var(--primary));margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+                                <i data-lucide="layout-grid" style="width:13px;height:13px;"></i> Sheet: <code style="background:hsl(var(--primary)/0.1);padding:1px 6px;border-radius:4px;">Sections</code>
+                            </div>
+                            <div style="overflow-x:auto;border-radius:8px;border:1px solid hsl(var(--border-color));">
+                                <table style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+                                    <thead>
+                                        <tr style="background:hsl(var(--primary)/0.08);">
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">id</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">name</th>
+                                            <th style="padding:8px 10px;text-align:left;border-bottom:1px solid hsl(var(--border-color));font-weight:700;">dept</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr style="background:hsl(var(--bg-body));">
+                                            <td style="padding:7px 10px;color:hsl(var(--text-muted));font-style:italic;">CSE-Y1 <em style="font-size:0.7rem;">(optional)</em></td>
+                                            <td style="padding:7px 10px;">CSE 1st Year</td>
+                                            <td style="padding:7px 10px;">CSE</td>
+                                        </tr>
+                                        <tr style="background:hsl(var(--bg-surface-elevated));">
+                                            <td style="padding:7px 10px;color:hsl(var(--text-muted));font-style:italic;">ECE-Y1 <em style="font-size:0.7rem;">(optional)</em></td>
+                                            <td style="padding:7px 10px;">ECE 1st Year</td>
+                                            <td style="padding:7px 10px;">ECE</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Flat Format -->
+                        <div style="background:hsl(var(--success)/0.06);border:1px solid hsl(var(--success)/0.25);border-radius:8px;padding:12px 14px;font-size:0.8rem;color:hsl(var(--text-secondary));">
+                            <strong style="color:hsl(var(--success));">✓ Flat Format (alternative):</strong> If you only have one sheet, use columns:
+                            <code style="background:hsl(var(--bg-body));padding:2px 5px;border-radius:3px;margin:0 2px;">Faculty</code>
+                            <code style="background:hsl(var(--bg-body));padding:2px 5px;border-radius:3px;margin:0 2px;">Subject Name</code>
+                            <code style="background:hsl(var(--bg-body));padding:2px 5px;border-radius:3px;margin:0 2px;">Subject Code</code>
+                            <code style="background:hsl(var(--bg-body));padding:2px 5px;border-radius:3px;margin:0 2px;">Department</code>
+                            <code style="background:hsl(var(--bg-body));padding:2px 5px;border-radius:3px;margin:0 2px;">Section</code>
+                            <code style="background:hsl(var(--bg-body));padding:2px 5px;border-radius:3px;margin:0 2px;">Hours Per Week</code>
+                            — the system auto-detects and extracts all entities.
+                        </div>
+                    </div>
+
+                    <!-- JSON Format -->
+                    <div id="tpl-panel-json" style="display:none;">
+                        <p style="font-size:0.82rem;color:hsl(var(--text-muted));margin-bottom:12px;">
+                            Upload a <code>.json</code> file in one of these two formats. All ID/code fields are optional.
+                        </p>
+
+                        <!-- Option badges -->
+                        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                            <span style="background:hsl(var(--primary)/0.1);color:hsl(var(--primary));border-radius:4px;padding:3px 10px;font-size:0.75rem;font-weight:700;">Option A — Structured (staff + subjects + sections)</span>
+                            <span style="background:hsl(var(--success)/0.1);color:hsl(var(--success));border-radius:4px;padding:3px 10px;font-size:0.75rem;font-weight:700;">Option B — Flat array (auto-extracted)</span>
+                        </div>
+
+                        <pre id="tpl-json-code" style="background:hsl(220,20%,10%);color:hsl(210,40%,85%);border-radius:10px;padding:16px;font-size:0.74rem;line-height:1.6;overflow-x:auto;white-space:pre;border:1px solid hsl(var(--border-color));max-height:380px;overflow-y:auto;">{
+  "staff": [
+    {
+      "id": "ST01",          <span style="color:hsl(120,40%,55%);">// optional — auto-assigned if missing</span>
+      "name": "Dr. John Doe",
+      "dept": "CSE",
+      "designation": "Professor",
+      "maxHoursPerWeek": 18,
+      "subjects": ["CS101", "CS102"]
+    }
+  ],
+  "subjects": [
+    {
+      "code": "CS101",       <span style="color:hsl(120,40%,55%);">// optional — auto-generated from name</span>
+      "name": "Introduction to Programming",
+      "dept": "CSE",
+      "year": "Y1",
+      "semester": "S1",
+      "type": "Theory",      <span style="color:hsl(120,40%,55%);">// "Theory" or "Practical/Lab"</span>
+      "hoursPerWeek": 3
+    }
+  ],
+  "sections": [
+    {
+      "id": "CSE-Y1",        <span style="color:hsl(120,40%,55%);">// optional — auto-generated from name</span>
+      "name": "CSE 1st Year",
+      "dept": "CSE"
+    }
+  ],
+
+  <span style="color:hsl(40,90%,60%);">// — OR use flatData instead of the above three arrays —</span>
+  "flatData": [
+    {
+      "faculty": "Dr. John Doe",
+      "subjectName": "Introduction to Programming",
+      "subjectCode": "CS101",
+      "dept": "CSE",
+      "section": "CSE-Y1",
+      "hoursPerWeek": 3,
+      "maxHoursPerWeek": 18,
+      "designation": "Professor"
+    }
+  ]
+}</pre>
+
+                        <div style="margin-top:10px;background:hsl(var(--success)/0.06);border:1px solid hsl(var(--success)/0.25);border-radius:8px;padding:10px 14px;font-size:0.79rem;color:hsl(var(--text-secondary));">
+                            <strong style="color:hsl(var(--success));">✓ Flat array shortcut:</strong> You can also upload a plain JSON array <code>[ {...}, {...} ]</code> — the parser auto-detects faculty, subjects, sections and assigns IDs automatically.
+                        </div>
+                    </div>
+
+                    <div style="margin-top:16px;text-align:center;">
+                        <button class="btn btn-primary" onclick="app._switchImportTab('upload')" style="font-size:0.85rem;padding:9px 22px;display:inline-flex;align-items:center;gap:7px;">
+                            <i data-lucide="upload-cloud" style="width:15px;height:15px;"></i> Go to Upload
+                        </button>
+                    </div>
+                </div>
+
+            </div><!-- end modal-body -->
+
+            <!-- Status Summary Bar (only shown on upload tab) -->
+            <div id="import-status-bar" style="display:flex;gap:16px;padding:12px 24px;background:hsl(var(--bg-surface-elevated));border-top:1px solid hsl(var(--border-color));flex-wrap:wrap;">
+                <span id="import-status-staff" style="font-size:0.85rem;color:hsl(var(--text-muted));"><i data-lucide="users" style="width:14px;height:14px;display:inline;vertical-align:middle;"></i> Staff: <strong>–</strong></span>
+                <span id="import-status-subjects" style="font-size:0.85rem;color:hsl(var(--text-muted));"><i data-lucide="book-open" style="width:14px;height:14px;display:inline;vertical-align:middle;"></i> Subjects: <strong>–</strong></span>
+                <span id="import-status-sections" style="font-size:0.85rem;color:hsl(var(--text-muted));"><i data-lucide="layout-grid" style="width:14px;height:14px;display:inline;vertical-align:middle;"></i> Sections: <strong>–</strong></span>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="import-modal-cancel">Cancel</button>
+                <button class="btn btn-primary" id="import-modal-confirm" disabled style="opacity:0.5; padding: 10px 24px; font-size: 0.95rem;">
+                    <i data-lucide="play-circle"></i> Import &amp; Generate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Substitution Modal -->
+    <div class="modal-overlay" id="manual-sub-modal">
+        <div class="modal" style="max-width:560px;">
+            <div class="modal-header">
+                <h3>Manual Faculty Assignment</h3>
+                <span class="modal-close" onclick="document.getElementById('manual-sub-modal').classList.remove('active')">
+                    <i data-lucide="x"></i>
+                </span>
+            </div>
+            <div class="modal-body" style="padding:0;">
+                <div id="manual-sub-list" style="display:flex;flex-direction:column;gap:8px;padding:16px;max-height:400px;overflow-y:auto;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="document.getElementById('manual-sub-modal').classList.remove('active')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div class="modal-overlay" id="preview-modal-overlay">
+        <div class="modal" style="max-width:800px;width:95%;">
+            <div class="modal-header">
+                <h3><i data-lucide="eye" style="width:18px;height:18px;"></i> Generation Preview &amp; Constraint Summary</h3>
+                <span class="modal-close" onclick="TimetablePreview.close()"><i data-lucide="x"></i></span>
+            </div>
+            <div class="modal-body" id="preview-modal-body" style="padding:20px;"></div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="TimetablePreview.close()">Close</button>
+                <button class="btn btn-primary" onclick="TimetablePreview.generate()">
+                    <i data-lucide="play-circle"></i> Proceed &amp; Generate
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Extended Import Modal -->
+    <div class="modal-overlay" id="ext-import-modal">
+        <div class="modal" style="max-width:560px;">
+            <div class="modal-header">
+                <h3 id="ext-import-title">Import Data</h3>
+                <span class="modal-close" onclick="ExtendedImport.close()"><i data-lucide="x"></i></span>
+            </div>
+            <div class="modal-body" style="padding:20px;">
+                <p id="ext-import-desc" style="color:hsl(var(--text-muted));font-size:0.85rem;margin-bottom:16px;"></p>
+                <div style="border:2px dashed hsl(var(--border-color));border-radius:8px;padding:20px;text-align:center;">
+                    <input type="file" id="ext-import-file" accept=".json,.csv,.xlsx,.xls" 
+                           onchange="ExtendedImport.handleFile(event)" style="display:none;">
+                    <button class="btn btn-primary" onclick="document.getElementById('ext-import-file').click()">
+                        <i data-lucide="upload-cloud"></i> Choose File
+                    </button>
+                    <p style="margin-top:8px;font-size:0.8rem;color:hsl(var(--text-muted));">Supports CSV, Excel (.xlsx), JSON</p>
+                </div>
+                <div id="ext-import-result" style="margin-top:12px;font-size:0.85rem;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="ExtendedImport.close()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STAFF CRUD MODAL -->
+    <div class="modal-overlay" id="staff-crud-modal">
+        <div class="modal" style="max-width:560px;">
+            <div class="modal-header">
+                <h3 id="staff-crud-title">Add Staff Member</h3>
+                <span class="modal-close" onclick="StaffCRUD.close()"><i data-lucide="x"></i></span>
+            </div>
+            <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <input type="hidden" id="staff-crud-id">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div class="form-group" style="margin:0;">
+                        <label for="staff-crud-name" style="font-weight:600;font-size:0.85rem;">Full Name *</label>
+                        <input type="text" id="staff-crud-name" class="select-input" placeholder="Dr. John Doe" style="width:100%;margin-top:4px;">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="staff-crud-dept" style="font-weight:600;font-size:0.85rem;">Department *</label>
+                        <select id="staff-crud-dept" class="select-input" style="width:100%;margin-top:4px;"></select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="staff-crud-designation" style="font-weight:600;font-size:0.85rem;">Designation</label>
+                        <select id="staff-crud-designation" class="select-input" style="width:100%;margin-top:4px;">
+                            <option>Professor</option>
+                            <option>Associate Professor</option>
+                            <option>Assistant Professor</option>
+                            <option>Lecturer</option>
+                            <option>Lab Instructor</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="staff-crud-maxhours" style="font-weight:600;font-size:0.85rem;">Max Hours/Week</label>
+                        <input type="number" id="staff-crud-maxhours" class="select-input" value="18" min="1" max="40" style="width:100%;margin-top:4px;">
+                    </div>
+                </div>
+                <div class="form-group" style="margin:0;">
+                    <label for="staff-crud-subjects" style="font-weight:600;font-size:0.85rem;">Subject Codes (comma-separated)</label>
+                    <input type="text" id="staff-crud-subjects" class="select-input" placeholder="CS101, CS102, CS201" style="width:100%;margin-top:4px;">
+                    <p style="font-size:0.75rem;color:hsl(var(--text-muted));margin-top:4px;">Enter subject codes from your imported subjects list, separated by commas.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="StaffCRUD.close()">Cancel</button>
+                <button class="btn btn-primary" onclick="StaffCRUD.save()"><i data-lucide="save"></i> Save Staff</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUBJECT CRUD MODAL -->
+    <div class="modal-overlay" id="subject-crud-modal">
+        <div class="modal" style="max-width:600px;">
+            <div class="modal-header">
+                <h3 id="subject-crud-title">Add Subject</h3>
+                <span class="modal-close" onclick="SubjectCRUD.close()"><i data-lucide="x"></i></span>
+            </div>
+            <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <input type="hidden" id="subject-crud-orig-code">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+                    <div class="form-group" style="margin:0;">
+                        <label for="subject-crud-code" style="font-weight:600;font-size:0.85rem;">Subject Code *</label>
+                        <input type="text" id="subject-crud-code" class="select-input" placeholder="CS101" style="width:100%;margin-top:4px;">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="subject-crud-name" style="font-weight:600;font-size:0.85rem;">Subject Name *</label>
+                        <input type="text" id="subject-crud-name" class="select-input" placeholder="Introduction to Programming" style="width:100%;margin-top:4px;">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="subject-crud-dept" style="font-weight:600;font-size:0.85rem;">Department *</label>
+                        <select id="subject-crud-dept" class="select-input" style="width:100%;margin-top:4px;"></select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="subject-crud-type" style="font-weight:600;font-size:0.85rem;">Type *</label>
+                        <select id="subject-crud-type" class="select-input" style="width:100%;margin-top:4px;">
+                            <option value="Theory">Theory</option>
+                            <option value="Practical/Lab">Practical/Lab</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="subject-crud-year" style="font-weight:600;font-size:0.85rem;">Year</label>
+                        <select id="subject-crud-year" class="select-input" style="width:100%;margin-top:4px;">
+                            <option value="">Any</option>
+                            <option value="Y1">Y1 (1st Year)</option>
+                            <option value="Y2">Y2 (2nd Year)</option>
+                            <option value="Y3">Y3 (3rd Year)</option>
+                            <option value="Y4">Y4 (4th Year)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="subject-crud-semester" style="font-weight:600;font-size:0.85rem;">Semester</label>
+                        <select id="subject-crud-semester" class="select-input" style="width:100%;margin-top:4px;">
+                            <option value="">Any</option>
+                            <option value="S1">S1 (Odd)</option>
+                            <option value="S2">S2 (Even)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label for="subject-crud-hours" style="font-weight:600;font-size:0.85rem;">Hours per Week</label>
+                        <input type="number" id="subject-crud-hours" class="select-input" value="3" min="1" max="20" style="width:100%;margin-top:4px;">
+                    </div>
+                </div>
+                <div style="border-top:1px solid hsl(var(--border-color));padding-top:14px;">
+                    <p style="font-weight:600;font-size:0.85rem;margin-bottom:8px;">L-T-P-C Credits (Anna University Pattern)</p>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;">
+                        <div class="form-group" style="margin:0;">
+                            <label for="subject-crud-L" style="font-size:0.78rem;">L (Lecture)</label>
+                            <input type="number" id="subject-crud-L" class="select-input" value="3" min="0" max="10" style="width:100%;margin-top:4px;">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="subject-crud-T" style="font-size:0.78rem;">T (Tutorial)</label>
+                            <input type="number" id="subject-crud-T" class="select-input" value="0" min="0" max="10" style="width:100%;margin-top:4px;">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="subject-crud-P" style="font-size:0.78rem;">P (Practical)</label>
+                            <input type="number" id="subject-crud-P" class="select-input" value="0" min="0" max="10" style="width:100%;margin-top:4px;">
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label for="subject-crud-C" style="font-size:0.78rem;">C (Credits)</label>
+                            <input type="number" id="subject-crud-C" class="select-input" value="3" min="0" max="10" style="width:100%;margin-top:4px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="SubjectCRUD.close()">Cancel</button>
+                <button class="btn btn-primary" onclick="SubjectCRUD.save()"><i data-lucide="save"></i> Save Subject</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- REGULATION ENTRY MODAL -->
+    <div class="modal-overlay" id="reg-entry-modal">
+        <div class="modal" style="max-width:720px;width:95%;">
+            <div class="modal-header">
+                <h3 id="reg-entry-title">Add Regulation Entry</h3>
+                <span class="modal-close" onclick="RegulationManager.closeEntryModal()"><i data-lucide="x"></i></span>
+            </div>
+            <div class="modal-body" style="padding:20px;display:flex;flex-direction:column;gap:14px;">
+                <input type="hidden" id="reg-entry-id">
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;">
+                    <div class="form-group" style="margin:0;">
+                        <label style="font-weight:600;font-size:0.85rem;">Regulation Code *</label>
+                        <input type="text" id="reg-entry-code" class="select-input" placeholder="R2021" style="width:100%;margin-top:4px;">
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label style="font-weight:600;font-size:0.85rem;">Department *</label>
+                        <select id="reg-entry-dept" class="select-input" style="width:100%;margin-top:4px;"></select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label style="font-weight:600;font-size:0.85rem;">Year</label>
+                        <select id="reg-entry-year" class="select-input" style="width:100%;margin-top:4px;">
+                            <option value="Y1">Y1 — 1st Year</option>
+                            <option value="Y2">Y2 — 2nd Year</option>
+                            <option value="Y3">Y3 — 3rd Year</option>
+                            <option value="Y4">Y4 — 4th Year</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label style="font-weight:600;font-size:0.85rem;">Semester</label>
+                        <select id="reg-entry-semester" class="select-input" style="width:100%;margin-top:4px;">
+                            <option value="S1">S1 (Odd)</option>
+                            <option value="S2">S2 (Even)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <p style="font-weight:600;font-size:0.85rem;">Subjects in this Semester</p>
+                        <button class="btn btn-sm btn-secondary" onclick="RegulationManager.addSubjectRow()">+ Add Row</button>
+                    </div>
+                    <div style="overflow-x:auto;border:1px solid hsl(var(--border-color));border-radius:8px;">
+                        <table style="width:100%;border-collapse:collapse;font-size:0.82rem;">
+                            <thead>
+                                <tr style="background:hsl(var(--primary)/0.07);">
+                                    <th style="padding:8px 10px;text-align:left;">Code</th>
+                                    <th style="padding:8px 10px;text-align:left;">Subject Name</th>
+                                    <th style="padding:8px 10px;text-align:center;width:50px;">L</th>
+                                    <th style="padding:8px 10px;text-align:center;width:50px;">T</th>
+                                    <th style="padding:8px 10px;text-align:center;width:50px;">P</th>
+                                    <th style="padding:8px 10px;text-align:center;width:50px;">C</th>
+                                    <th style="padding:8px 10px;text-align:center;width:40px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="reg-subject-rows"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="RegulationManager.closeEntryModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="RegulationManager.saveEntry()"><i data-lucide="save"></i> Save Entry</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="data.js?v=23"></script>
+    <script src="generator.js?v=23"></script>
+    <script src="absence.js?v=23"></script>
+    <script src="app.js?v=23"></script>
+    <script src="extensions.js?v=23"></script>
+    <script src="regulations.js?v=23"></script>
+</body>
+</html>
